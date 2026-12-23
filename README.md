@@ -24,7 +24,76 @@ This is a repository containing SDL bindings for the [C3 programming language](h
 This roadmap is subject to change and features may be removed or added as necessary.
 
 ## What Works Right Now
-*Coming soon*
+```c3
+module test;
+import std::io;
+import std::os;
+import sdl3;
+
+alias sdl = module sdl3;
+
+const ZString WINDOW_TITLE = "Test";
+const uint WINDOW_WIDTH    = 800;
+const uint WINDOW_HEIGHT   = 600;
+
+struct Game
+{
+	Window window;
+	Renderer renderer;
+}
+
+fn bool init_sdl(Game* game) @local
+{
+	if (!sdl::init(InitFlags.VIDEO))
+	{
+		io::eprintfn("SDL3 failed to initialize:%s", sdl::get_error());
+		return false;
+	}
+
+	Window window = sdl::create_window(WINDOW_TITLE, WINDOW_WIDTH, WINDOW_HEIGHT, (WindowFlags)0);
+	if (window == (Window)null)
+	{
+		io::eprintfn("SDL3 failed to create a window: %s", sdl::get_error());
+		return false;
+	}
+	game.window = window;
+
+	Renderer renderer = sdl::create_renderer(window, null);
+	if (renderer == (Renderer)null)
+	{
+		io::eprintfn("SDL3 failed to create a renderer: %s", sdl::get_error());
+		return false;
+	}
+	game.renderer = renderer;
+
+	return true;
+}
+
+fn void game_free(Game* game) @local
+{
+	sdl::destroy_renderer(game.renderer);
+	sdl::destroy_window(game.window);
+	sdl::quit();
+}
+
+fn int main(String[] args)
+{
+	Game game;
+
+	if (init_sdl(&game))
+	{
+		//
+	}
+
+	sdl::delay(5000);
+
+	game_free(&game);
+
+	return 0;
+}
+```
+This program initializes a basic SDL project and handles potential errors, then exits.
+Window rendering is the next planned feature.
 
 ## Contributions
 Contributions are welcome, but not expected! If you would like to help expand coverage or cross-platform support:
