@@ -1,0 +1,30 @@
+# C3 compiler outputs & test binaries
+build/
+out/
+*.o
+*.obj
+*.exe
+*.out
+*.app
+*.ll
+*.bc
+*.s
+
+# Native shared/static libraries
+# SDL might be included in the repository future if popular
+# request arises.
+*.so
+*.so.*
+*.dll
+*.dylib
+*.a
+*.lib
+
+# Editor configs
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+

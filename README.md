@@ -11,6 +11,8 @@ This is a repository containing SDL bindings for the [C3 programming language](h
 * **C3 Compiler:** `c3c` 0.8.x
 * **Tested Platforms:** Linux x64 (Windows/macOS untested--PRs welcome!)
 
+*Note:* Currently, developers are expected to already have SDL installed on their system.
+
 > Support may fluctuate, as C3 is also new-ish and has already had breaking changes to the C ABI system which may affect bindings in the future or lead to the necessity of significant refactoring.
 
 ## Binding Progress
