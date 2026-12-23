@@ -15,6 +15,28 @@ This is a repository containing SDL bindings for the [C3 programming language](h
 
 > Support may fluctuate, as C3 is also new-ish and has already had breaking changes to the C ABI system which may affect bindings in the future or lead to the necessity of significant refactoring.
 
+## Prerequisites
+
+This library currently links against a **system installed version of SDL3 and SDL3_image**.
+Please make sure you have the development libraries installed before building.
+
+* **Linux:**
+	* **Ubuntu / Debian:** `sudo apt install libsdl3-dev libsdl3-image-dev`
+	* **Fedora:** `sudo dnf install SDL3-devel SDL3_image-devel`
+	* **Arch:** `sudo pacman -S sdl3 sdl3_image`
+* **macOS (HomeBrew):**
+	```sh
+	brew install sdl3 sdl3_image
+	```
+* **Windows:**
+	1. Download the binaries from the official SDL github releases.
+	2. Add the paths of the binaries to your project's `project.json` file under `"linker-search-paths"`.
+	3. Copy `SDL3.dll` and `SDL3_image.dll` into the same directory as your compiled executable when running.
+
+I may potentially include the binaries for SDL in the future,
+but for now in order to focus on development speed they will
+remain a user-side dependency.
+
 ## Binding Progress
 - [x] Project initialization
 - [ ] Window creation
