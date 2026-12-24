@@ -40,6 +40,10 @@ extern fn Renderer create_renderer(Window window, char* name) @cname("SDL_Create
 extern fn void destroy_window(Window window) @cname("SDL_DestroyWindow");
 extern fn void destroy_renderer(Renderer renderer) @cname("SDL_DestroyRenderer");
 
+extern fn bool set_render_draw_color(Renderer renderer, uint r, uint g, uint b, uint alpha) @cname("SDL_SetRenderDrawColor");
+extern fn bool render_present(Renderer renderer) @cname("SDL_RenderPresent");
+extern fn bool render_clear(Renderer renderer) @cname("SDL_RenderClear");
+
 extern fn ZString get_error() @cname("SDL_GetError");
 extern fn bool delay(uint miliseconds) @cname("SDL_Delay");
 
