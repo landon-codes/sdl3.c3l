@@ -40,7 +40,13 @@ extern fn Renderer create_renderer(Window window, char* name) @cname("SDL_Create
 extern fn void destroy_window(Window window) @cname("SDL_DestroyWindow");
 extern fn void destroy_renderer(Renderer renderer) @cname("SDL_DestroyRenderer");
 
-extern fn bool set_render_draw_color(Renderer renderer, uint r, uint g, uint b, uint alpha) @cname("SDL_SetRenderDrawColor");
+extern fn bool set_render_draw_color(
+	Renderer renderer,
+	uint r,
+	uint g,
+	uint b,
+	uint alpha
+) @cname("SDL_SetRenderDrawColor");
 extern fn bool render_present(Renderer renderer) @cname("SDL_RenderPresent");
 extern fn bool render_clear(Renderer renderer) @cname("SDL_RenderClear");
 
@@ -64,3 +70,48 @@ extern fn bool init_subsystem(InitFlags flags) @cname("SDL_InitSubSystem");
 extern fn bool was_initialized(InitFlags flags) @cname("SDL_WasInit");
 extern fn void quit() @cname("SDL_Quit");
 extern fn void quit_subsystem(InitFlags flags) @cname("SDL_QuitSubSystem");
+
+constdef EventType : uint
+{
+	QUIT         = 0x100,
+	WINDOW_SHOWN = 0x202,
+	KEY_DOWN     = 0x300,
+	KEY_UP       = 0x301,
+	MOUSE_MOTION = 0x400,
+	MOUSE_DOWN   = 0x401,
+	USER         = 0x8000,
+}
+
+struct CommonEvent
+{
+	EventType type;
+	uint reserved;
+	ulong timestamp; // In nanoseconds
+}
+
+struct KeyboardEvent
+{
+	EventType type;
+	uint reserved;
+	ulong timestamp;
+	uint window_id;
+	uint which;
+	uint scancode;
+	uint key;
+	ushort mod;
+	ushort raw;
+	bool down;
+	bool repeat;
+}
+
+union Event
+{
+	EventType type;
+	CommonEvent common;
+	KeyboardEvent key;
+	char[128] padding; // Keeps C ABI compatibility
+}
+
+extern fn bool poll_event(Event* event) @cname("SDL_PollEvent");
+extern fn bool wait_event(Event* event) @cname("SDL_WaitEvent");
+extern fn bool push_event(Event* event) @cname("SDL_PushEvent");
