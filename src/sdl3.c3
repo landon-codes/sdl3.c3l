@@ -2,6 +2,8 @@ module sdl3;
 
 typedef Window = void*;
 typedef Renderer = void*;
+typedef Texture = void*;
+typedef Surface = void*;
 
 bitstruct WindowFlags : ulong
 {
@@ -40,6 +42,16 @@ extern fn Renderer create_renderer(Window window, char* name) @cname("SDL_Create
 extern fn void destroy_window(Window window) @cname("SDL_DestroyWindow");
 extern fn void destroy_renderer(Renderer renderer) @cname("SDL_DestroyRenderer");
 
+extern fn bool set_render_draw_color(
+	Renderer renderer,
+	uint r,
+	uint g,
+	uint b,
+	uint alpha
+) @cname("SDL_SetRenderDrawColor");
+extern fn bool render_present(Renderer renderer) @cname("SDL_RenderPresent");
+extern fn bool render_clear(Renderer renderer) @cname("SDL_RenderClear");
+
 extern fn ZString get_error() @cname("SDL_GetError");
 extern fn bool delay(uint miliseconds) @cname("SDL_Delay");
 
@@ -60,3 +72,362 @@ extern fn bool init_subsystem(InitFlags flags) @cname("SDL_InitSubSystem");
 extern fn bool was_initialized(InitFlags flags) @cname("SDL_WasInit");
 extern fn void quit() @cname("SDL_Quit");
 extern fn void quit_subsystem(InitFlags flags) @cname("SDL_QuitSubSystem");
+
+constdef EventType : uint
+{
+	QUIT         = 0x100,
+	WINDOW_SHOWN = 0x202,
+	KEY_DOWN     = 0x300,
+	KEY_UP       = 0x301,
+	MOUSE_MOTION = 0x400,
+	MOUSE_DOWN   = 0x401,
+	USER         = 0x8000,
+}
+
+constdef ScanCode : CInt
+{
+	UNKNOWN = 0,
+	A       = 4,
+	B       = 5,
+	C       = 6,
+	D       = 7,
+	E       = 8,
+	F       = 9,
+	G       = 10,
+	H       = 11,
+	I       = 12,
+	J       = 13,
+	K       = 14,
+	L       = 15,
+	M       = 16,
+	N       = 17,
+	O       = 18,
+	P       = 19,
+	Q       = 20,
+	R       = 21,
+	S       = 22,
+	T       = 23,
+	U       = 24,
+	V       = 25,
+	W       = 26,
+	X       = 27,
+	Y       = 28,
+	Z       = 29,
+
+	ONE   = 30,
+	TWO   = 31,
+	THREE = 32,
+	FOUR  = 33,
+	FIVE  = 34,
+	SIX   = 35,
+	SEVEN = 36,
+	EIGHT = 37,
+	NINE  = 38,
+	ZERO  = 39,
+
+	RETURN    = 40,
+	ESCAPE    = 41,
+	BACKSPACE = 42,
+	TAB       = 43,
+	SPACE     = 44,
+
+	MINUS         = 45,
+	EQUALS        = 46,
+	LEFT_BRACKET  = 47,
+	RIGHT_BRACKET = 48,
+	BACKSLASH     = 49,
+	NON_US_HASH   = 50,
+	SEMICOLON     = 51,
+	APOSTROPHE    = 52,
+	GRAVE         = 53, // ` or ~
+	COMMA         = 54,
+	PERIOD        = 55,
+	SLASH         = 56,
+
+	CAPS_LOCK = 57,
+
+	F1  = 58,
+	F2  = 59,
+	F3  = 60,
+	F4  = 61,
+	F5  = 62,
+	F6  = 63,
+	F7  = 64,
+	F8  = 65,
+	F9  = 66,
+	F10 = 67,
+	F11 = 68,
+	F12 = 60,
+
+	PRINT_SCREEN = 70,
+	PAGE_UP      = 75,
+	DELETE       = 76,
+	END          = 77,
+	PAGE_DOWN    = 78,
+	RIGHT        = 79,
+	LEFT         = 80,
+	DOWN         = 81,
+	UP           = 82,
+
+	NUM_LOCK_CLEAR = 83,
+
+	KP_DIVIDE   = 84,
+	KP_MULTIPLY = 85,
+	KP_MINUS    = 86,
+	KP_PLUS     = 87,
+	KP_ENTER    = 88,
+	KP_1        = 89,
+	KP_2        = 90,
+	KP_3        = 91,
+	KP_4        = 92,
+	KP_5        = 93,
+	KP_6        = 94,
+	KP_7        = 95,
+	KP_8        = 96,
+	KP_9        = 97,
+	KP_0        = 98,
+	KP_PERIOD   = 99,
+
+	NON_US_BACKSLASH = 100,
+	APPLICATION      = 101,
+	POWER            = 102,
+	KP_EQUALS        = 103,
+	F13              = 104,
+	F14              = 105,
+	F15              = 106,
+	F16              = 107,
+	F17              = 108,
+	F18              = 109,
+	F19              = 110,
+	F20              = 111,
+	F21              = 112,
+	F22              = 113,
+	F23              = 114,
+	F24              = 115,
+	EXECUTE          = 116,
+	HELP             = 117,
+	MENU             = 118,
+	SELECT           = 119,
+	STOP             = 120,
+	AGAIN            = 121,
+	UNDO             = 122,
+	CUT              = 123,
+	COPY             = 124,
+	PASTE            = 125,
+	FIND             = 126,
+	MUTE             = 127,
+	VOLUME_UP        = 128,
+	VOLUME_DOWN      = 129,
+	/*
+	There are some values included in comments
+	in the SDL_ScanCode docs which are commented out.
+	I will also include them in comments for awareness.
+	But they are mostly obsolete characters anymore.
+
+	LOCKING_CAPS_LOCK = 130,
+	LOCKING_NUM_LOCK = 131,
+	LOCKING_SCROLL_LOCK = 132,
+
+	These values are not included in regular SDL3,
+	but if you choose to build SDL3 from the
+	source you can enable them. You can
+	uncomment these values if they are needed.
+	*/
+	KP_COMMA         = 133,
+	KP_EQUALS_AS400  = 134,
+
+	INTERNATIONAL1 = 135,
+	INTERNATIONAL2 = 136,
+	INTERNATIONAL3 = 137, // Yen
+	INTERNATIONAL4 = 138,
+	INTERNATIONAL5 = 139,
+	INTERNATIONAL6 = 140,
+	INTERNATIONAL7 = 141,
+	INTERNATIONAL8 = 142,
+	INTERNATIONAL9 = 143,
+	LANG1          = 144, // Hangul/English toggle
+	LANG2          = 145, // Hanja conversion
+	LANG3          = 146, // Katakana
+	LANG4          = 147, // Hiragana
+	LANG5          = 148, // Zenkaku/Hankaku
+	LANG6          = 149, // Reserved
+	LANG7          = 150, // Reserved
+	LANG8          = 151, // Reserved
+	LANG9          = 152, // Reserved
+
+	ALT_ERASE   = 153,
+	SYS_REQ     = 154,
+	CANCEL      = 155,
+	CLEAR       = 156,
+	PRIOR       = 157,
+	RETURN2     = 158,
+	SEPARATOR   = 159,
+	OUT         = 160,
+	OPER        = 161,
+	CLEAR_AGAIN = 162,
+	CR_SEL      = 163,
+	EX_SEL      = 164,
+	FRONT       = 165,
+
+	KP_00               = 176,
+	KP_000              = 177,
+	THOUSANDS_SEPARATOR = 178,
+	DECIMAL_SEPARATOR   = 179,
+	CURRENCY_UNIT       = 180,
+	KP_LEFT_PAREN       = 182,
+	KP_RIGHT_PAREN      = 183,
+	KP_LEFT_BRACE       = 184,
+	KP_RIGHT_BRACE      = 185,
+	KP_TAB              = 186,
+	KP_BACKSPACE        = 187,
+	KP_A                = 188,
+	KP_B                = 189,
+	KP_C                = 190,
+	KP_D                = 191,
+	KP_E                = 192,
+	KP_F                = 193,
+	KP_XOR              = 194,
+	KP_POWER            = 195,
+	KP_PERCENT          = 196,
+	KP_LESS             = 197,
+	KP_GREATER          = 198,
+	KP_AMPERSAND        = 199,
+	KP_DBL_AMPERSAND    = 200,
+	KP_VERTICAL_BAR     = 201,
+	KP_DBL_VERTICAL_BAR = 202,
+	KP_COLON            = 203,
+	KP_HASH             = 204,
+	KP_SPACE            = 205,
+	KP_AT               = 206,
+	KP_EXCLAM           = 207,
+	KP_MEM_STORE        = 208,
+	KP_MEM_RECAL        = 209,
+	KP_MEM_CLEAR        = 210,
+	KP_MEM_ADD          = 211,
+	KP_MEM_SUBTRACT     = 212,
+	KP_MEM_MULTIPLY     = 213,
+	KP_MEM_DIVIDE       = 214,
+	KP_PLUSMINUS        = 215,
+	KP_CLEAR            = 216,
+	KP_CLEAR_ENTRY      = 217,
+	KP_BINARY           = 218,
+	KP_OCTAL            = 219,
+	KP_DECIMAL          = 220,
+	KP_HEXADECIMAL      = 221,
+
+	LEFT_CONTROL  = 224,
+	LEFT_SHIFT    = 225,
+	LEFT_ALT      = 226,
+	LEFT_GUI      = 227, // Windows: windows, Mac: apple, etc.
+	RIGHT_CONTROL = 228,
+	RIGHT_SHIFT   = 229,
+	RIGHT_ALT     = 230,
+	RIGHT_GUI     = 231,
+
+	MODE  = 257,
+	SLEEP = 258,
+	WAKE  = 259,
+
+	CHANNEL_INCREMENT = 260,
+	CHANNEL_DECREMENT = 261,
+
+	MEDIA_PLAY           = 262,
+	MEDIA_PAUSE          = 263,
+	MEDIA_RECORD         = 264,
+	MEDIA_FAST_FORWARD   = 265,
+	MEDIA_REWIND         = 266,
+	MEDIA_NEXT_TRACK     = 267,
+	MEDIA_PREVIOUS_TRACK = 268,
+	MEDIA_STOP           = 269,
+	MEDIA_EJECT          = 270,
+	MEDIA_PLAY_PAUSE     = 271,
+	MEDIA_SELECT         = 272,
+
+	AC_NEW        = 273,
+	AC_OPEN       = 274,
+	AC_CLOSE      = 275,
+	AC_EXIT       = 276,
+	AC_SAVE       = 277,
+	AC_PRINT      = 278,
+	AC_PROPERTIES = 279,
+
+	AC_SEARCH    = 280,
+	AC_HOME      = 281,
+	AC_BACK      = 282,
+	AC_FORWARD   = 283,
+	AC_STOP      = 284,
+	AC_REFRESH   = 285,
+	AC_BOOKMARKS = 286,
+
+	SOFT_LEFT  = 287,
+	SOFT_RIGHT = 288,
+	CALL       = 289,
+	END_CALL   = 290,
+	RESERVED   = 400,
+	COUNT      = 512
+}
+
+struct CommonEvent
+{
+	EventType type;
+	uint reserved;
+	ulong timestamp; // In nanoseconds
+}
+
+struct KeyboardEvent
+{
+	EventType type;
+	uint reserved;
+	ulong timestamp;
+	uint window_id;
+	uint which;
+	ScanCode scancode;
+	uint key;
+	ushort mod;
+	ushort raw;
+	bool down;
+	bool repeat;
+}
+
+union Event
+{
+	EventType type;
+	CommonEvent common;
+	KeyboardEvent key;
+	char[128] padding; // Keeps C ABI compatibility
+}
+
+extern fn bool poll_event(Event* event) @cname("SDL_PollEvent");
+extern fn bool wait_event(Event* event) @cname("SDL_WaitEvent");
+extern fn bool push_event(Event* event) @cname("SDL_PushEvent");
+
+struct FRect
+{
+	float x;
+	float y;
+	float width;
+	float height;
+}
+
+constdef ScaleMode : CInt
+{
+	INVALID   = -1,
+	NEAREST   =  0,
+	LINEAR    =  1,
+	PIXEL_ART =  2
+}
+
+extern fn Texture load_texture(Renderer renderer, ZString filePath) @cname("IMG_LoadTexture");
+extern fn Surface load_image(ZString filePath) @cname("IMG_Load"); // This does not use GPU accelerated rendering.
+extern fn bool render_texture(
+	Renderer renderer,
+	Texture texture,
+	FRect* sourceRect,
+	FRect* destinationRect
+) @cname("SDL_RenderTexture");
+extern fn void destroy_texture(Texture texture) @cname("SDL_DestroyTexture");
+extern fn void destroy_surface(Surface surface) @cname("SDL_DestroySurface");
+
+extern fn bool set_window_icon(Window window, Surface surface) @cname("SDL_SetWindowIcon");
+
+extern fn bool set_texture_scale_mode(Texture texture, ScaleMode scaleMode) @cname("SDL_SetTextureScaleMode");

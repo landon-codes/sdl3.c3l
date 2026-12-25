@@ -39,9 +39,9 @@ remain a user-side dependency.
 
 ## Binding Progress
 - [x] Project initialization
-- [ ] Window creation
-- [ ] Sprite rendering
-- [ ] Events and input devices
+- [x] Window creation
+- [x] Sprite rendering
+- [x] Events and input devices
 - [ ] Audio
 - [ ] Text rendering
 
@@ -49,6 +49,9 @@ This roadmap is subject to change and features may be removed or added as necess
 
 ## What Works Right Now
 ```c3
+// This program requires that two file `Scarf.png` and `Shali.png` are provided
+// in a folder named `resources` in the PWD when running the application.
+
 module test;
 import std::io;
 import std::os;
@@ -64,6 +67,9 @@ struct Game
 {
 	Window window;
 	Renderer renderer;
+	Texture background;
+	Event event;
+	bool isRunning;
 }
 
 fn bool init_sdl(Game* game) @local
@@ -90,6 +96,15 @@ fn bool init_sdl(Game* game) @local
 	}
 	game.renderer = renderer;
 
+	Surface icon = sdl::load_image("resources/Shali.png");
+	if (icon == (Surface)null)
+	{
+		io::eprintfn("Error loading surface:\n%s", sdl::get_error());
+		return false;
+	}
+	sdl::set_window_icon(game.window, icon);
+	sdl::destroy_surface(icon);
+
 	return true;
 }
 
@@ -97,27 +112,89 @@ fn void game_free(Game* game) @local
 {
 	sdl::destroy_renderer(game.renderer);
 	sdl::destroy_window(game.window);
+	sdl::destroy_texture(game.background);
 	sdl::quit();
+	io::printn("\"game\" cleaned");
+}
+
+fn void game_events(Game* game) @local
+{
+	while (sdl::poll_event(&game.event))
+	{
+		switch (game.event.type)
+		{
+			case EventType.QUIT:
+				game.isRunning = false;
+
+			case EventType.KEY_DOWN:
+				switch (game.event.key.scancode)
+				{
+					case ScanCode.ESCAPE:
+						game.isRunning = false;
+				}
+		}
+	}
+}
+
+fn void game_draw(Game* game) @local
+{
+	sdl::set_render_draw_color(game.renderer, 255, 255, 255, 255);
+	sdl::render_clear(game.renderer);
+
+	sdl::render_texture(game.renderer, game.background, null, null);
+
+	sdl::render_present(game.renderer);
+}
+
+fn void game_run(Game* game) @local
+{
+	while (game.isRunning)
+	{
+		game_events(game);
+		game_draw(game);
+		sdl::delay(16);
+	}
+}
+
+fn bool game_new(Game* game) @local
+{
+	if (!init_sdl(game)) return false;
+
+	if (!game_load_media(game)) return false;
+
+	game.isRunning = true;
+	return true;
+}
+
+fn bool game_load_media(Game* game)
+{
+	game.background = sdl::load_texture(game.renderer, "resources/Scarf.png");
+	if (game.background == (Texture)null)
+	{
+		io::eprintfn("Error loading texture:\n%s", sdl::get_error());
+		return false;
+	}
+	sdl::set_texture_scale_mode(game.background, ScaleMode.PIXEL_ART);
+
+	return true;
 }
 
 fn int main(String[] args)
 {
 	Game game;
 
-	if (init_sdl(&game))
-	{
-		//
-	}
-
-	sdl::delay(5000);
+	if (game_new(&game)) game_run(&game);
 
 	game_free(&game);
-
 	return 0;
 }
 ```
-This program initializes a basic SDL project and handles potential errors, then exits.
-Window rendering is the next planned feature.
+This program initializes a basic SDL project and handles potential errors, then sets a surface to the
+the icon. Next, the game renders another texture and begins to wait for either the window to be closed
+by GUI operations or by pressing `escape`.
+
+> The sprites necessary are present in the `resources` folder.
+> Make sure this folder is in the PWD when running the application.
 
 ## Contributions
 Contributions are welcome, but not expected! If you would like to help expand coverage or cross-platform support:
