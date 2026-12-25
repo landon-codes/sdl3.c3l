@@ -2,6 +2,8 @@ module sdl3;
 
 typedef Window = void*;
 typedef Renderer = void*;
+typedef Texture = void*;
+typedef Surface = void*;
 
 bitstruct WindowFlags : ulong
 {
@@ -398,3 +400,34 @@ union Event
 extern fn bool poll_event(Event* event) @cname("SDL_PollEvent");
 extern fn bool wait_event(Event* event) @cname("SDL_WaitEvent");
 extern fn bool push_event(Event* event) @cname("SDL_PushEvent");
+
+struct FRect
+{
+	float x;
+	float y;
+	float width;
+	float height;
+}
+
+constdef ScaleMode : CInt
+{
+	INVALID   = -1,
+	NEAREST   =  0,
+	LINEAR    =  1,
+	PIXEL_ART =  2
+}
+
+extern fn Texture load_texture(Renderer renderer, ZString filePath) @cname("IMG_LoadTexture");
+extern fn Surface load_image(ZString filePath) @cname("IMG_Load"); // This does not use GPU accelerated rendering.
+extern fn bool render_texture(
+	Renderer renderer,
+	Texture texture,
+	FRect* sourceRect,
+	FRect* destinationRect
+) @cname("SDL_RenderTexture");
+extern fn void destroy_texture(Texture texture) @cname("SDL_DestroyTexture");
+extern fn void destroy_surface(Surface surface) @cname("SDL_DestroySurface");
+
+extern fn bool set_window_icon(Window window, Surface surface) @cname("SDL_SetWindowIcon");
+
+extern fn bool set_texture_scale_mode(Texture texture, ScaleMode scaleMode) @cname("SDL_SetTextureScaleMode");
