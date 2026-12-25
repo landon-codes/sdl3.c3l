@@ -1,4 +1,5 @@
 module sdl3;
+import std::math::geometry::rectangle;
 
 typedef Window = void*;
 typedef Renderer = void*;
@@ -401,14 +402,6 @@ extern fn bool poll_event(Event* event) @cname("SDL_PollEvent");
 extern fn bool wait_event(Event* event) @cname("SDL_WaitEvent");
 extern fn bool push_event(Event* event) @cname("SDL_PushEvent");
 
-struct FRect
-{
-	float x;
-	float y;
-	float width;
-	float height;
-}
-
 constdef ScaleMode : CInt
 {
 	INVALID   = -1,
@@ -416,6 +409,8 @@ constdef ScaleMode : CInt
 	LINEAR    =  1,
 	PIXEL_ART =  2
 }
+
+alias FRect = Rectangle{float};
 
 extern fn Texture load_texture(Renderer renderer, ZString filePath) @cname("IMG_LoadTexture");
 extern fn Surface load_image(ZString filePath) @cname("IMG_Load"); // This does not use GPU accelerated rendering.
