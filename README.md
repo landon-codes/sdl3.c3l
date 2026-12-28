@@ -17,13 +17,13 @@ This is a repository containing SDL bindings for the [C3 programming language](h
 
 ## Prerequisites
 
-This library currently links against a **system installed version of SDL3 and SDL3_image**.
+This library currently links against a **system installed version of SDL3, SDL3_image, and SDL3_ttf**.
 Please make sure you have the development libraries installed before building.
 
 * **Linux:**
-	* **Ubuntu / Debian:** `sudo apt install libsdl3-dev libsdl3-image-dev`
-	* **Fedora:** `sudo dnf install SDL3-devel SDL3_image-devel`
-	* **Arch:** `sudo pacman -S sdl3 sdl3_image`
+	* **Ubuntu / Debian:** `sudo apt install libsdl3-dev libsdl3-image-dev libsdl3-ttf`
+	* **Fedora:** `sudo dnf install SDL3-devel SDL3_image-devel SDL3_ttf-devel`
+	* **Arch:** `sudo pacman -S sdl3 sdl3_image sdl3_ttf`
 * **macOS (HomeBrew):**
 	```sh
 	brew install sdl3 sdl3_image
@@ -31,7 +31,7 @@ Please make sure you have the development libraries installed before building.
 * **Windows:**
 	1. Download the binaries from the official SDL github releases.
 	2. Add the paths of the binaries to your project's `project.json` file under `"linker-search-paths"`.
-	3. Copy `SDL3.dll` and `SDL3_image.dll` into the same directory as your compiled executable when running.
+	3. Copy `SDL3.dll`, `SDL3_image.dll`, and `SDl3_ttf.dll` into the same directory as your compiled executable when running.
 
 I may potentially include the binaries for SDL in the future,
 but for now in order to focus on development speed they will

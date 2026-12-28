@@ -420,9 +420,22 @@ extern fn bool render_texture(
 	FRect* sourceRect,
 	FRect* destinationRect
 ) @cname("SDL_RenderTexture");
+extern fn Texture create_texture_from_surface(
+	Renderer renderer,
+	Surface surface
+) @cname("SDL_CreateTextureFromSurface");
 extern fn void destroy_texture(Texture texture) @cname("SDL_DestroyTexture");
 extern fn void destroy_surface(Surface surface) @cname("SDL_DestroySurface");
 
 extern fn bool set_window_icon(Window window, Surface surface) @cname("SDL_SetWindowIcon");
 
 extern fn bool set_texture_scale_mode(Texture texture, ScaleMode scaleMode) @cname("SDL_SetTextureScaleMode");
+
+// Char represents an unsigned, 8 bit integer.
+struct Color
+{
+	char red;
+	char green;
+	char blue;
+	char alpha;
+}
