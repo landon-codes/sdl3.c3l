@@ -1,9 +1,5 @@
 # sdl3.c3l
 
-> **Status: Early Work-in-Progress**
-> This repository is brand new and currently covers only a small fraction of SDL3.
-> Expect frequent updates and occasional breaking changes as the bindings take shape.
-
 This is a repository containing SDL bindings for the [C3 programming language](https://c3-lang.org). 
 
 ## Compatibility
@@ -13,25 +9,10 @@ This is a repository containing SDL bindings for the [C3 programming language](h
 
 *Note:* Currently, developers are expected to already have SDL installed on their system.
 
-> Support may fluctuate, as C3 is also new-ish and has already had breaking changes to the C ABI system which may affect bindings in the future or lead to the necessity of significant refactoring.
-
 ## Prerequisites
 
-This library currently links against a **system installed version of SDL3, SDL3_image, and SDL3_ttf**.
+This library currently links against a **system installed version of SDL3, SDL3_image, SDL3_ttf, and SDL3_mixer**.
 Please make sure you have the development libraries installed before building.
-
-* **Linux:**
-	* **Ubuntu / Debian:** `sudo apt install libsdl3-dev libsdl3-image-dev libsdl3-ttf`
-	* **Fedora:** `sudo dnf install SDL3-devel SDL3_image-devel SDL3_ttf-devel`
-	* **Arch:** `sudo pacman -S sdl3 sdl3_image sdl3_ttf`
-* **macOS (HomeBrew):**
-	```sh
-	brew install sdl3 sdl3_image
-	```
-* **Windows:**
-	1. Download the binaries from the official SDL github releases.
-	2. Add the paths of the binaries to your project's `project.json` file under `"linker-search-paths"`.
-	3. Copy `SDL3.dll`, `SDL3_image.dll`, and `SDl3_ttf.dll` into the same directory as your compiled executable when running.
 
 I may potentially include the binaries for SDL in the future,
 but for now in order to focus on development speed they will
@@ -42,166 +23,179 @@ remain a user-side dependency.
 - [x] Window creation
 - [x] Sprite rendering
 - [x] Events and input devices
-- [ ] Audio
-- [ ] Text rendering
+- [x] Audio
+- [x] Text rendering
 
-This roadmap is subject to change and features may be removed or added as necessary.
+The major features are complete!
+If there is anything that is missing, feel free to leave an issue or pull request!
 
-## What Works Right Now
+## Example
 ```c3
-// This program requires that two file `Scarf.png` and `Shali.png` are provided
-// in a folder named `resources` in the PWD when running the application.
-
-module test;
+module simple_test;
 import std::io;
-import std::os;
 import sdl3;
 
 alias sdl = module sdl3;
 
-const ZString WINDOW_TITLE = "Test";
-const uint WINDOW_WIDTH    = 800;
-const uint WINDOW_HEIGHT   = 600;
+const PLAYER_VELOCITY = 5;
+
+excuse FAILED_TO_INIT_SDL;
+excuse FAILED_TO_GET_KEYBOARD;
+excuse FAILED_TO_CREATE_SURFACE;
+excuse FAILED_TO_CREATE_WINDOW;
+
+fn void print_sdl_err(String message)
+{
+	io::eprintfn("%s\n%s", message, sdl::get_error());
+}
 
 struct Game
 {
+	Sprite player;
 	Window window;
-	Renderer renderer;
-	Texture background;
-	Event event;
-	bool isRunning;
+	Surface* windowSurface;
+	Rect windowRect;
+	Keyboard keyboard;
 }
-
-fn bool init_sdl(Game* game) @local
+fn void? Game.init(&self)
 {
-	if (!sdl::init(InitFlags.VIDEO))
+	if (!sdl::init(InitFlags.VIDEO)) return FAILED_TO_INIT_SDL~;
+
+	self.window = sdl::create_window("SDL C3 Example", 800, 800, (WindowFlags)0);
+	if (self.window == (Window)null)
 	{
-		io::eprintfn("SDL3 failed to initialize:%s", sdl::get_error());
-		return false;
+		print_sdl_err("Failed to create a window:");
+		return FAILED_TO_CREATE_WINDOW~;
 	}
 
-	Window window = sdl::create_window(WINDOW_TITLE, WINDOW_WIDTH, WINDOW_HEIGHT, (WindowFlags)0);
-	if (window == (Window)null)
+	self.windowSurface = sdl::get_window_surface(self.window);
+	if (self.windowSurface == null)
 	{
-		io::eprintfn("SDL3 failed to create a window: %s", sdl::get_error());
-		return false;
+		print_sdl_err("Failed to create a surface:");
+		return FAILED_TO_CREATE_SURFACE~;
 	}
-	game.window = window;
 
-	Renderer renderer = sdl::create_renderer(window, null);
-	if (renderer == (Renderer)null)
-	{
-		io::eprintfn("SDL3 failed to create a renderer: %s", sdl::get_error());
-		return false;
-	}
-	game.renderer = renderer;
+	self.windowRect = { .width = self.windowSurface.width, .height = self.windowSurface.height };
 
-	Surface icon = sdl::load_image("resources/Shali.png");
-	if (icon == (Surface)null)
+	Color playerColor = { .red = 100, .green = 200, .blue = 2, .alpha = 255 };
+	self.player.init(30, 30, playerColor)!;
+
+	self.keyboard = { sdl::get_keyboard_state(null) };
+	if (self.keyboard.state == null)
 	{
-		io::eprintfn("Error loading surface:\n%s", sdl::get_error());
-		return false;
+		print_sdl_err("Failed to get keyboard state:");
+		return FAILED_TO_GET_KEYBOARD~;
 	}
-	sdl::set_window_icon(game.window, icon);
-	sdl::destroy_surface(icon);
+}
+// Returns wether to continue or not
+fn bool Game.update(&self)
+{
+	Event event;
+	while (sdl::poll_event(&event))
+	{
+		switch (event.type)
+		{
+			case QUIT:
+				return false;
+		}
+	}
+
+	if (self.keyboard.key_pressed(ScanCode.UP))
+	{
+		self.player.rect.y -= PLAYER_VELOCITY;
+	}
+	if (self.keyboard.key_pressed(ScanCode.DOWN))
+	{
+		self.player.rect.y += PLAYER_VELOCITY;
+	}
+
+	if (self.keyboard.key_pressed(ScanCode.LEFT))
+	{
+		self.player.rect.x -= PLAYER_VELOCITY;
+	}
+	if (self.keyboard.key_pressed(ScanCode.RIGHT))
+	{
+		self.player.rect.x += PLAYER_VELOCITY;
+	}
+
+	if (self.keyboard.key_pressed(ScanCode.ESCAPE)) return false;
 
 	return true;
 }
-
-fn void game_free(Game* game) @local
+fn void Game.draw(&self)
 {
-	sdl::destroy_renderer(game.renderer);
-	sdl::destroy_window(game.window);
-	sdl::destroy_texture(game.background);
+	sdl::clear_surface(self.windowSurface, 0, 0, 0, 255);
+
+	self.player.draw(self.windowSurface, self.windowRect);
+
+	sdl::update_window_surface(self.window);
+}
+fn void Game.free(&self)
+{
+	self.player.free();
 	sdl::quit();
-	io::printn("\"game\" cleaned");
 }
 
-fn void game_events(Game* game) @local
+struct Sprite
 {
-	while (sdl::poll_event(&game.event))
+	Surface* surface;
+	Rect rect;
+}
+fn void? Sprite.init(&self, CInt width, CInt height, Color color)
+{
+	self.surface = sdl::create_surface(width, height, PixelFormat.RGBA32);
+	if (self.surface == null) return FAILED_TO_CREATE_SURFACE~;
+
+	sdl::clear_surface(self.surface, color.red, color.green, color.blue, color.alpha);
+
+	self.rect = { .width = self.surface.width, .height = self.surface.height };
+}
+fn void Sprite.draw(&self, Surface* targetSurface, Rect targetRect)
+{
+	sdl::blit_surface(self.surface, null, targetSurface, &self.rect);
+}
+fn void Sprite.free(&self)
+{
+	sdl::destroy_surface(self.surface);
+}
+
+struct Keyboard
+{
+	bool* state;
+}
+fn bool Keyboard.key_pressed(&self, ScanCode key)
+{
+	return self.state[key];
+}
+
+fn void main(String[] args)
+{
+	Game game;
+	game.init()!!;
+
+	while (true)
 	{
-		switch (game.event.type)
-		{
-			case EventType.QUIT:
-				game.isRunning = false;
+		if (!game.update()) break;
+		game.draw();
 
-			case EventType.KEY_DOWN:
-				switch (game.event.key.scancode)
-				{
-					case ScanCode.ESCAPE:
-						game.isRunning = false;
-				}
-		}
-	}
-}
-
-fn void game_draw(Game* game) @local
-{
-	sdl::set_render_draw_color(game.renderer, 255, 255, 255, 255);
-	sdl::render_clear(game.renderer);
-
-	sdl::render_texture(game.renderer, game.background, null, null);
-
-	sdl::render_present(game.renderer);
-}
-
-fn void game_run(Game* game) @local
-{
-	while (game.isRunning)
-	{
-		game_events(game);
-		game_draw(game);
 		sdl::delay(16);
 	}
 }
-
-fn bool game_new(Game* game) @local
-{
-	if (!init_sdl(game)) return false;
-
-	if (!game_load_media(game)) return false;
-
-	game.isRunning = true;
-	return true;
-}
-
-fn bool game_load_media(Game* game)
-{
-	game.background = sdl::load_texture(game.renderer, "resources/Scarf.png");
-	if (game.background == (Texture)null)
-	{
-		io::eprintfn("Error loading texture:\n%s", sdl::get_error());
-		return false;
-	}
-	sdl::set_texture_scale_mode(game.background, ScaleMode.PIXEL_ART);
-
-	return true;
-}
-
-fn int main(String[] args)
-{
-	Game game;
-
-	if (game_new(&game)) game_run(&game);
-
-	game_free(&game);
-	return 0;
-}
 ```
-This program initializes a basic SDL project and handles potential errors, then sets a surface to the
-the icon. Next, the game renders another texture and begins to wait for either the window to be closed
-by GUI operations or by pressing `escape`.
+This application is a simple no-resource program that creates a cube
+which can be moved using the arrow keys. The application can be ended
+using the escape key.
 
-> The sprites necessary are present in the `resources` folder.
-> Make sure this folder is in the PWD when running the application.
+Since it is only one file, you don't need to initialize a project to test it.
+You can just use the `c3c compile`, just make sure to include the file and
+the bindings in the compilation command.
 
 ## Contributions
 Contributions are welcome, but not expected! If you would like to help expand coverage or cross-platform support:
-1. **Follow existing conventions:** Keep function names in `snake_case`, remove `SDL_` prefixes inside the `sdl3` module.
-2. **Pick an unchecked achievement** Feel free to open a PR for unimplemented achievements or make small improvements to already existing bindings.
+1. **Follow existing conventions:** Follow official naming conventions, remove `SDL_` prefixes inside the `sdl3` module. If a given binding is found in an SDL extension (like SDL_image or SDL_ttf), put the bindings in a submodule under `sdl3` with the name of the extension.
+2. **Improve or add** Feel free to open a PR for unimplemented bindings or make small improvements to already existing bindings.
 3. **Platform testing:** If you get this working on other operating systems/platforms, PRs updating `manifest.json` are very much appreciated.
 
 ## License
-These bindings are released under the MIT license.
+These bindings are released under the Zlib license.
 SDL respectively is released under the Zlib license.
