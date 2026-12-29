@@ -563,3 +563,5 @@ struct Color
 	char blue;
 	char alpha;
 }
+
+extern fn bool* get_keyboard_state(int* numkeys) @cname("SDL_GetKeyboardState");
