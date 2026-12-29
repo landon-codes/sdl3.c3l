@@ -1,6 +1,6 @@
 module sdl3;
 
-constdef ScanCode : CInt
+constdef ScanCode : inline CInt
 {
 	UNKNOWN = 0,
 	A       = 4,

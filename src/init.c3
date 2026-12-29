@@ -1,6 +1,6 @@
 module sdl3;
 
-constset InitFlags : CUInt
+constset InitFlags : inline CUInt
 {
 	AUDIO    = 0x00000010,
 	VIDEO    = 0x00000020,
