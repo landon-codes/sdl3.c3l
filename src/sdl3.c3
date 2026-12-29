@@ -525,6 +525,10 @@ struct Texture
 	CInt refCount;
 }
 
+extern fn bool set_default_texture_scale_mode(
+	Renderer renderer,
+	ScaleMode mode
+) @cname("SDL_SetDefaultTextureScaleMode");
 extern fn Texture* load_texture(Renderer renderer, ZString filePath) @cname("IMG_LoadTexture");
 extern fn Surface* load_image(ZString filePath) @cname("IMG_Load"); // This does not use GPU accelerated rendering.
 extern fn bool render_texture(
