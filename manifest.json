@@ -6,22 +6,22 @@
   "sources": ["src/**", "sdl3.c3i"],
   "targets": {
     "linux-x64": {
-      "linked-libraries": ["SDL3", "SDL3_image"]
+      "linked-libraries": ["SDL3", "SDL3_image", "SDL3_ttf", "SDL3_mixer"]
     },
     "linux-aarch64": {
-      "linked-libraries": ["SDL3", "SDL3_image"]
+      "linked-libraries": ["SDL3", "SDL3_image", "SDL3_ttf", "SDL3_mixer"]
     },
     "macos-x64": {
-      "linked-libraries": ["SDL3", "SDL3_image"]
+      "linked-libraries": ["SDL3", "SDL3_image", "SDL3_ttf", "SDL3_mixer"]
     },
     "macos-aarch64": {
-      "linked-libraries": ["SDL3", "SDL3_image"]
+      "linked-libraries": ["SDL3", "SDL3_image", "SDL3_ttf", "SDL3_mixer"]
     },
     "windows-x64": {
-      "linked-libraries": ["SDL3", "SDL3_image"]
+      "linked-libraries": ["SDL3", "SDL3_image", "SDL3_ttf", "SDL3_mixer"]
     },
     "windows-aarch64": {
-      "linked-libraries": ["SDL3", "SDL3_image"]
+      "linked-libraries": ["SDL3", "SDL3_image", "SDL3_ttf", "SDL3_mixer"]
     }
   }
 }

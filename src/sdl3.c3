@@ -1,9 +1,8 @@
 module sdl3;
+import std::math::geometry::rectangle;
 
 typedef Window = void*;
 typedef Renderer = void*;
-typedef Texture = void*;
-typedef Surface = void*;
 
 bitstruct WindowFlags : ulong
 {
@@ -55,7 +54,7 @@ extern fn bool render_clear(Renderer renderer) @cname("SDL_RenderClear");
 extern fn ZString get_error() @cname("SDL_GetError");
 extern fn bool delay(uint miliseconds) @cname("SDL_Delay");
 
-constset InitFlags : uint
+constset InitFlags : CUInt
 {
 	AUDIO    = 0x00000010,
 	VIDEO    = 0x00000020,
@@ -67,11 +66,11 @@ constset InitFlags : uint
 	CAMERA   = 0x00010000,
 }
 
-extern fn bool init(InitFlags flags) @cname("SDL_Init");
-extern fn bool init_subsystem(InitFlags flags) @cname("SDL_InitSubSystem");
-extern fn bool was_initialized(InitFlags flags) @cname("SDL_WasInit");
+extern fn bool init(CUInt flags) @cname("SDL_Init");
+extern fn bool init_subsystem(CUInt flags) @cname("SDL_InitSubSystem");
+extern fn bool was_initialized(CUInt flags) @cname("SDL_WasInit");
 extern fn void quit() @cname("SDL_Quit");
-extern fn void quit_subsystem(InitFlags flags) @cname("SDL_QuitSubSystem");
+extern fn void quit_subsystem(CUInt flags) @cname("SDL_QuitSubSystem");
 
 constdef EventType : uint
 {
@@ -401,14 +400,6 @@ extern fn bool poll_event(Event* event) @cname("SDL_PollEvent");
 extern fn bool wait_event(Event* event) @cname("SDL_WaitEvent");
 extern fn bool push_event(Event* event) @cname("SDL_PushEvent");
 
-struct FRect
-{
-	float x;
-	float y;
-	float width;
-	float height;
-}
-
 constdef ScaleMode : CInt
 {
 	INVALID   = -1,
@@ -417,17 +408,160 @@ constdef ScaleMode : CInt
 	PIXEL_ART =  2
 }
 
-extern fn Texture load_texture(Renderer renderer, ZString filePath) @cname("IMG_LoadTexture");
-extern fn Surface load_image(ZString filePath) @cname("IMG_Load"); // This does not use GPU accelerated rendering.
+alias Rect = Rectangle{int};
+alias FRect = Rectangle{float};
+
+constdef PixelFormat : CInt
+{
+	UNKNOWN   = 0,
+	INDEX1LSB = 0x11100100,
+	INDEX1MSB = 0x11200100,
+	INDEX2LSB = 0x1c100200,
+	INDEX2MSB = 0x1c200200,
+	INDEX4LSB = 0x12100400,
+	INDEX4MSB = 0x12200400,
+	INDEX8    = 0x13000801,
+
+	RGB332   = 0x14110801,
+	XRGB4444 = 0x15120c02,
+	XBGR4444 = 0x15520c02,
+	XRGB1555 = 0x15130f02,
+	XBGR1555 = 0x15530f02,
+	ARGB4444 = 0x15321002,
+	RGBA4444 = 0x15421002,
+	ABGR4444 = 0x15721002,
+	BGRA4444 = 0x15821002,
+	ARGB1555 = 0x15331002,
+	RGBA5551 = 0x15441002,
+	ABGR1555 = 0x15731002,
+	BGRA5551 = 0x15841002,
+	RGB565   = 0x15151002,
+	BGR565   = 0x15551002,
+
+	RGB24       = 0x17101803,
+	BGR24       = 0x17401803,
+	XRGB8888    = 0x16161804,
+	RGBX8888    = 0x16261804,
+	XBGR8888    = 0x16561804,
+	BGRX8888    = 0x16661804,
+	ARGB8888    = 0x16362004,
+	RGBA8888    = 0x16462004,
+	ABGR8888    = 0x16762004,
+	BGRA8888    = 0x16862004,
+	XRGB2101010 = 0x16172004,
+	XBGR2101010 = 0x16572004,
+	ARGB2101010 = 0x16372004,
+	ABGR2101010 = 0x16772004,
+
+	RGB48         = 0x18103006,
+	BGR48         = 0x18403006,
+	RGBA64        = 0x18204008,
+	ARGB64        = 0x18304008,
+	BGRA64        = 0x18504008,
+	ABGR64        = 0x18604008,
+	RGB48_FLOAT   = 0x1a103006,
+	BGR48_FLOAT   = 0x1a403006,
+	RGBA64_FLOAT  = 0x1a204008,
+	ARGB64_FLOAT  = 0x1a304008,
+	BGRA64_FLOAT  = 0x1a504008,
+	ABGR64_FLOAT  = 0x1a604008,
+	RGB96_FLOAT   = 0x1b10600c,
+	BGR96_FLOAT   = 0x1b40600c,
+	RGBA128_FLOAT = 0x1b208010,
+	ARGB128_FLOAT = 0x1b308010,
+	BGRA128_FLOAT = 0x1b508010,
+	ABGR128_FLOAT = 0x1b608010,
+
+	YV12         = 0x32315659,
+	IYUV         = 0x56555949,
+	YUY2         = 0x32595559,
+	UYVY         = 0x59565955,
+	YVYU         = 0x55595659,
+	NV12         = 0x3231564e,
+	NV21         = 0x3132564e,
+	I444         = 0x34343449,
+	P010         = 0x30313050,
+	I0FL         = 0x4c463049,
+	I4FL         = 0x4c463449,
+	EXTERNAL_OES = 0x2053454f,
+	MJPG         = 0x47504a4d,
+
+	// Byte-array aliases for the current target's endianness.
+	RGBA32 = env::BIG_ENDIAN ? RGBA8888 : ABGR8888,
+	ARGB32 = env::BIG_ENDIAN ? ARGB8888 : BGRA8888,
+	BGRA32 = env::BIG_ENDIAN ? BGRA8888 : ARGB8888,
+	ABGR32 = env::BIG_ENDIAN ? ABGR8888 : RGBA8888,
+	RGBX32 = env::BIG_ENDIAN ? RGBX8888 : XBGR8888,
+	XRGB32 = env::BIG_ENDIAN ? XRGB8888 : BGRX8888,
+	BGRX32 = env::BIG_ENDIAN ? BGRX8888 : XRGB8888,
+	XBGR32 = env::BIG_ENDIAN ? XBGR8888 : RGBX8888,
+}
+
+bitstruct SurfaceFlags : CUInt
+{
+	bool preallocated : 0; // 0x00000001u
+	bool lock_needed : 1; // 0x00000002u
+	bool locked : 2; // 0x00000004u
+	bool simd_aligned : 3; // 0x00000008u
+}
+
+struct Surface
+{
+	SurfaceFlags flags;
+	PixelFormat format;
+	CInt width;
+	CInt height;
+	CInt pitch;
+	void* pixels;
+	CInt refCount;
+	void* reserved;
+}
+
+struct Texture
+{
+	PixelFormat format;
+	CInt width;
+	CInt height;
+	CInt refCount;
+}
+
+extern fn bool set_default_texture_scale_mode(
+	Renderer renderer,
+	ScaleMode mode
+) @cname("SDL_SetDefaultTextureScaleMode");
+extern fn Texture* load_texture(Renderer renderer, ZString filePath) @cname("IMG_LoadTexture");
+extern fn Surface* load_image(ZString filePath) @cname("IMG_Load"); // This does not use GPU accelerated rendering.
 extern fn bool render_texture(
 	Renderer renderer,
-	Texture texture,
+	Texture* texture,
 	FRect* sourceRect,
 	FRect* destinationRect
 ) @cname("SDL_RenderTexture");
-extern fn void destroy_texture(Texture texture) @cname("SDL_DestroyTexture");
-extern fn void destroy_surface(Surface surface) @cname("SDL_DestroySurface");
+extern fn Surface* create_surface(CInt width, CInt height, PixelFormat format) @cname("SDL_CreateSurface");
+extern fn Texture* create_texture_from_surface(
+	Renderer renderer,
+	Surface* surface
+) @cname("SDL_CreateTextureFromSurface");
+extern fn bool blit_surface(
+	Surface* source,
+	Rect* sourceRectangle,
+	Surface* destination,
+	Rect* destinationRect
+) @cname("SDL_BlitSurface");
+extern fn void destroy_texture(Texture* texture) @cname("SDL_DestroyTexture");
+extern fn void destroy_surface(Surface* surface) @cname("SDL_DestroySurface");
 
-extern fn bool set_window_icon(Window window, Surface surface) @cname("SDL_SetWindowIcon");
+extern fn bool set_window_icon(Window window, Surface* surface) @cname("SDL_SetWindowIcon");
 
-extern fn bool set_texture_scale_mode(Texture texture, ScaleMode scaleMode) @cname("SDL_SetTextureScaleMode");
+extern fn bool set_texture_scale_mode(Texture* texture, ScaleMode scaleMode) @cname("SDL_SetTextureScaleMode");
+
+// Char represents an unsigned, 8 bit integer.
+struct Color
+{
+	char red;
+	char green;
+	char blue;
+	char alpha;
+}
+
+extern fn bool* get_keyboard_state(int* numkeys) @cname("SDL_GetKeyboardState");
