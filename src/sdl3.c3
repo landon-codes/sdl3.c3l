@@ -3,7 +3,6 @@ import std::math::geometry::rectangle;
 
 typedef Window = void*;
 typedef Renderer = void*;
-typedef Texture = void*;
 
 bitstruct WindowFlags : ulong
 {
@@ -518,16 +517,24 @@ struct Surface
 	void* reserved;
 }
 
-extern fn Texture load_texture(Renderer renderer, ZString filePath) @cname("IMG_LoadTexture");
+struct Texture
+{
+	PixelFormat format;
+	CInt width;
+	CInt height;
+	CInt refCount;
+}
+
+extern fn Texture* load_texture(Renderer renderer, ZString filePath) @cname("IMG_LoadTexture");
 extern fn Surface* load_image(ZString filePath) @cname("IMG_Load"); // This does not use GPU accelerated rendering.
 extern fn bool render_texture(
 	Renderer renderer,
-	Texture texture,
+	Texture* texture,
 	FRect* sourceRect,
 	FRect* destinationRect
 ) @cname("SDL_RenderTexture");
 extern fn Surface* create_surface(CInt width, CInt height, PixelFormat format) @cname("SDL_CreateSurface");
-extern fn Texture create_texture_from_surface(
+extern fn Texture* create_texture_from_surface(
 	Renderer renderer,
 	Surface* surface
 ) @cname("SDL_CreateTextureFromSurface");
@@ -537,12 +544,12 @@ extern fn bool blit_surface(
 	Surface* destination,
 	Rect* destinationRect
 ) @cname("SDL_BlitSurface");
-extern fn void destroy_texture(Texture texture) @cname("SDL_DestroyTexture");
+extern fn void destroy_texture(Texture* texture) @cname("SDL_DestroyTexture");
 extern fn void destroy_surface(Surface* surface) @cname("SDL_DestroySurface");
 
 extern fn bool set_window_icon(Window window, Surface* surface) @cname("SDL_SetWindowIcon");
 
-extern fn bool set_texture_scale_mode(Texture texture, ScaleMode scaleMode) @cname("SDL_SetTextureScaleMode");
+extern fn bool set_texture_scale_mode(Texture* texture, ScaleMode scaleMode) @cname("SDL_SetTextureScaleMode");
 
 // Char represents an unsigned, 8 bit integer.
 struct Color
