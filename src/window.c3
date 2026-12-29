@@ -36,4 +36,7 @@ bitstruct WindowFlags : ulong
 
 extern fn Window create_window(char* title, int width, int height, WindowFlags flags) @cname("SDL_CreateWindow");
 extern fn void destroy_window(Window window) @cname("SDL_DestroyWindow");
+
 extern fn bool set_window_icon(Window window, Surface* surface) @cname("SDL_SetWindowIcon");
+
+extern fn Surface* get_window_surface(Window window) @cname("SDL_GetWindowSurface");
