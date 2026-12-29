@@ -40,3 +40,4 @@ extern fn void destroy_window(Window window) @cname("SDL_DestroyWindow");
 extern fn bool set_window_icon(Window window, Surface* surface) @cname("SDL_SetWindowIcon");
 
 extern fn Surface* get_window_surface(Window window) @cname("SDL_GetWindowSurface");
+extern fn bool update_window_surface(Window window) @cname("SDL_UpdateWindowSurface");

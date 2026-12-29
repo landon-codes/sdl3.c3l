@@ -23,6 +23,14 @@ struct Surface
 extern fn Surface* load_image(ZString filePath) @cname("IMG_Load"); // This does not use GPU accelerated rendering.
 extern fn Surface* create_surface(CInt width, CInt height, PixelFormat format) @cname("SDL_CreateSurface");
 
+extern fn bool clear_surface(
+	Surface* surface,
+	float red,
+	float green,
+	float blue,
+	float alpha
+) @cname("SDL_ClearSurface");
+
 extern fn bool blit_surface(
 	Surface* source,
 	Rect* sourceRectangle,
