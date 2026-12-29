@@ -54,7 +54,7 @@ extern fn bool render_clear(Renderer renderer) @cname("SDL_RenderClear");
 extern fn ZString get_error() @cname("SDL_GetError");
 extern fn bool delay(uint miliseconds) @cname("SDL_Delay");
 
-constset InitFlags : uint
+constset InitFlags : CUInt
 {
 	AUDIO    = 0x00000010,
 	VIDEO    = 0x00000020,
@@ -66,11 +66,11 @@ constset InitFlags : uint
 	CAMERA   = 0x00010000,
 }
 
-extern fn bool init(InitFlags flags) @cname("SDL_Init");
-extern fn bool init_subsystem(InitFlags flags) @cname("SDL_InitSubSystem");
-extern fn bool was_initialized(InitFlags flags) @cname("SDL_WasInit");
+extern fn bool init(CUInt flags) @cname("SDL_Init");
+extern fn bool init_subsystem(CUInt flags) @cname("SDL_InitSubSystem");
+extern fn bool was_initialized(CUInt flags) @cname("SDL_WasInit");
 extern fn void quit() @cname("SDL_Quit");
-extern fn void quit_subsystem(InitFlags flags) @cname("SDL_QuitSubSystem");
+extern fn void quit_subsystem(CUInt flags) @cname("SDL_QuitSubSystem");
 
 constdef EventType : uint
 {
