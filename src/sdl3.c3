@@ -409,6 +409,7 @@ constdef ScaleMode : CInt
 	PIXEL_ART =  2
 }
 
+alias Rect = Rectangle{int};
 alias FRect = Rectangle{float};
 
 constdef PixelFormat : CInt
@@ -525,10 +526,17 @@ extern fn bool render_texture(
 	FRect* sourceRect,
 	FRect* destinationRect
 ) @cname("SDL_RenderTexture");
+extern fn Surface* create_surface(CInt width, CInt height, PixelFormat format) @cname("SDL_CreateSurface");
 extern fn Texture create_texture_from_surface(
 	Renderer renderer,
 	Surface* surface
 ) @cname("SDL_CreateTextureFromSurface");
+extern fn bool blit_surface(
+	Surface* source,
+	Rect* sourceRectangle,
+	Surface* destination,
+	Rect* destinationRect
+) @cname("SDL_BlitSurface");
 extern fn void destroy_texture(Texture texture) @cname("SDL_DestroyTexture");
 extern fn void destroy_surface(Surface* surface) @cname("SDL_DestroySurface");
 
