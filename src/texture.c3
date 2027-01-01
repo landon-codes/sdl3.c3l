@@ -123,4 +123,9 @@ extern fn bool render_texture(
 	FRect* destinationRect
 ) @cname("SDL_RenderTexture");
 
-
+extern fn bool set_texture_color_mod(
+	Texture* texture,
+	char red,
+	char green,
+	char blue
+) @cname("SDL_SetTextureColorMod");
