@@ -20,3 +20,6 @@ extern fn void quit_subsystem(CUInt flags) @cname("SDL_QuitSubSystem");
 
 extern fn ZString get_error() @cname("SDL_GetError");
 extern fn bool delay(uint miliseconds) @cname("SDL_Delay");
+
+extern fn ulong get_ticks() @cname("SDL_GetTicks");
+extern fn ulong get_ticks_nanoseconds() @cname("SDL_GetTicksNS");
