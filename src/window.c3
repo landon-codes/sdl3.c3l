@@ -1,5 +1,6 @@
 module sdl3;
 
+alias WindowID = uint;
 typedef Window = void*;
 
 bitstruct WindowFlags : ulong
